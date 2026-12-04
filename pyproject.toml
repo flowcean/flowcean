@@ -103,7 +103,7 @@ members = [
   "examples/multi_linear_data",
   "examples/mmsr",
   "examples/one_tank",
-  "examples/robot_localization_failure",
+  "examples/rosbag_loading",
   "examples/passive_circuit",
   "examples/simulated_hybrid_system",
   "examples/system_behavior_learning",

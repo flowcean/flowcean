@@ -71,7 +71,7 @@ nav = [
     ] },
     { "Applications" = [
       { "Automatic Lashing Platform" = "examples/automatic_lashing_platform.md" },
-      { "Robot Localization Failure" = "examples/robot_localization_failure.md" },
+      { "ROS Bag Loading" = "examples/rosbag_loading.md" },
       { "Jupyter Notebook Turtlesim" = "examples/jupyter_notebook_turtlesim.md" },
       { "Energy System" = "examples/energy_system.md" },
     ] },
