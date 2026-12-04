@@ -29,4 +29,4 @@
 - Before opening a PR, record notable user-facing changes under `Unreleased` in [CHANGELOG.md](CHANGELOG.md), including breaking changes. Internal-only changes do not normally need an entry.
 - Keep public API reference pages in `docs/reference/` and navigation in `zensical.toml` aligned. See [Building the Documentation](docs/getting_started/documentation.md) for the documentation workflow.
 - When adding an example that uses `flowcean = { workspace = true }`, register it in `[tool.uv.workspace].members` in `pyproject.toml`. Add or update its `justfile` recipe and CI matrix entry if it should run there; these lists are not necessarily identical.
-- Data-backed examples may require a DVC pull and institutional VPN access. See [DVC](docs/getting_started/dvc.md) before running them.
+- For data-backed examples, follow the download instructions on the example page.

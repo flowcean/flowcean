@@ -238,28 +238,25 @@ def test_conflicting_prefixes(learner, words, outputs, capsys):
     assert capsys.readouterr().out == ""
 
 
-def test_coffee_machine_rows_are_sorted_and_collected_atomically():
+def test_coffee_machine_traces_brew_and_latch_errors():
     example = (
         Path(__file__).resolve().parents[2] / "examples/coffee_machine/run.py"
     )
-    to_words = run_path(str(example))["_to_words"]
-    trace = pl.LazyFrame(
-        {
-            "t": [2, 0, 1, 1],
-            "input": [20, 0, 10, 11],
-            "output": [21, 1, 11, 12],
-        }
-    )
-    assert_frame_equal(
-        to_words(trace).collect(),
-        frame("input", [[0, 10, 11, 20]], pl.Int64).with_columns(
-            pl.Series(
-                "output",
-                [[1, 11, 12, 21]],
-                dtype=pl.List(pl.Int64),
-            )
-        ),
-    )
+    traces = run_path(str(example))["_generate_traces"]()
+    brew_prefixes = {("water", "pod", "button"), ("pod", "water", "button")}
+    saw_brew = False
+    clean_after_error = False
+    for inputs, outputs in traces.iter_rows():
+        if tuple(inputs[:3]) in brew_prefixes:
+            assert outputs[:3] == ["ok", "ok", "coffee!"]
+            saw_brew = True
+        if "error" in outputs:
+            first_error = outputs.index("error")
+            assert set(outputs[first_error:]) == {"error"}
+            clean_after_error |= "clean" in inputs[first_error + 1 :]
+
+    assert saw_brew
+    assert clean_after_error
 
 
 def test_coffee_machine_pipeline_without_external_data(
@@ -271,13 +268,9 @@ def test_coffee_machine_pipeline_without_external_data(
         Path(__file__).resolve().parents[2] / "examples/coffee_machine/run.py"
     )
     module = run_path(str(example))
-    data_dir = tmp_path / "data"
-    data_dir.mkdir()
-    for index in range(5):
-        pl.DataFrame(
-            {"t": [2, 0, 1], "input": [0, 0, 1], "output": [1, 1, 0]}
-        ).write_csv(data_dir / f"trace{index}.csv")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(flowcean.cli, "initialize", lambda: None)
     module["main"]()
-    assert "1.0" in capsys.readouterr().out
+    metric, score = capsys.readouterr().out.strip().splitlines()[-1].split()
+    assert metric == "TraceAccuracy"
+    assert 0.9 <= float(score) <= 1.0
