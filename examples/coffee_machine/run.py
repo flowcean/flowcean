@@ -1,20 +1,72 @@
 #!/usr/bin/env python
 
-from pathlib import Path
+from random import Random
 from typing import override
 
 import polars as pl
-from tqdm import tqdm
 
 import flowcean.cli
 from flowcean.aalpy import RPNIMealyLearner
-from flowcean.core import (
-    ChainedOfflineEnvironments,
-    Metric,
-    evaluate_offline,
-    learn_offline,
-)
-from flowcean.polars import DataFrame, Lambda, TrainTestSplit, collect
+from flowcean.core import Metric, evaluate_offline, learn_offline
+from flowcean.polars import DataFrame, TrainTestSplit
+
+ACTIONS = ("water", "pod", "button", "clean")
+NEXT_STATE = {
+    "empty": {
+        "water": "water_only",
+        "pod": "pod_only",
+        "button": "error",
+        "clean": "empty",
+    },
+    "water_only": {
+        "water": "water_only",
+        "pod": "ready",
+        "button": "error",
+        "clean": "empty",
+    },
+    "pod_only": {
+        "water": "ready",
+        "pod": "pod_only",
+        "button": "error",
+        "clean": "empty",
+    },
+    "ready": {
+        "water": "ready",
+        "pod": "ready",
+        "button": "served",
+        "clean": "empty",
+    },
+    "served": {
+        "water": "error",
+        "pod": "error",
+        "button": "error",
+        "clean": "empty",
+    },
+    "error": {
+        "water": "error",
+        "pod": "error",
+        "button": "error",
+        "clean": "error",
+    },
+}
+
+
+def _generate_traces() -> pl.DataFrame:
+    """Generate 100 reproducible 20-step traces, starting empty each time."""
+    rng = Random(42)
+    inputs = []
+    outputs = []
+    output_by_state = {"served": "coffee!", "error": "error"}
+    for _ in range(100):
+        state = "empty"
+        input_word = [rng.choice(ACTIONS) for _ in range(20)]
+        output_word = []
+        for action in input_word:
+            state = NEXT_STATE[state][action]
+            output_word.append(output_by_state.get(state, "ok"))
+        inputs.append(input_word)
+        outputs.append(output_word)
+    return pl.DataFrame({"input": inputs, "output": outputs})
 
 
 class TraceAccuracy(Metric):
@@ -27,34 +79,11 @@ class TraceAccuracy(Metric):
         return sum((expected == actual).to_list()) / len(expected)
 
 
-def _to_words(data: pl.LazyFrame) -> pl.LazyFrame:
-    """Sort one synchronized trace and collect its input/output words."""
-    return data.sort("t", maintain_order=True).select(
-        pl.col("input").implode(),
-        pl.col("output").implode(),
-    )
-
-
 def main() -> None:
     flowcean.cli.initialize()
 
-    paths = sorted(Path("./data").glob("*.csv"))
-    if not paths:
-        msg = "No Coffee Machine CSV traces found. Run 'uv run dvc pull --recursive examples/coffee_machine' from the repository root."
-        raise FileNotFoundError(msg)
-
-    data = ChainedOfflineEnvironments(
-        [
-            DataFrame.from_uri("file:" + path.as_posix()) | Lambda(_to_words)
-            for path in tqdm(
-                paths,
-                desc="Loading environments",
-            )
-        ],
-    )
-    train, test = TrainTestSplit(ratio=0.8, shuffle=False).split(
-        collect(data),
-    )
+    data = DataFrame(_generate_traces())
+    train, test = TrainTestSplit(ratio=0.8).split(data)
 
     learner = RPNIMealyLearner()
     inputs = ["input"]

@@ -30,7 +30,6 @@ nav = [
     { "Installation" = "getting_started/installation.md" },
     { "New Project" = "getting_started/new_project.md" },
     { "Documentation" = "getting_started/documentation.md" },
-    { "DVC" = "getting_started/dvc.md" },
   ] },
   { "User Guide" = [
     { "Overview" = "user_guide/overview.md" },
