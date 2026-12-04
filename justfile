@@ -36,7 +36,7 @@ docs-serve:
   @echo "Serving documentation with Zensical"
   @uv run --only-group docs zensical serve
 
-examples: examples-alp examples-boiler examples-callbacks examples-coffee_machine examples-dainarx examples-famos examples-linear_data examples-one_tank examples-robot_localization_failure examples-energy_system examples-xor examples-trace_prediction examples-hs-simple examples-hybrid_systems examples-simulated_hybrid_system examples-system_behavior_learning
+examples: examples-alp examples-boiler examples-callbacks examples-coffee_machine examples-dainarx examples-famos examples-linear_data examples-one_tank examples-energy_system examples-xor examples-trace_prediction examples-hs-simple examples-hybrid_systems examples-simulated_hybrid_system examples-system_behavior_learning
 
 data-alp:
   @uv run --no-project -- python examples/automatic_lashing_platform/download_data.py
@@ -82,9 +82,8 @@ examples-one_tank:
   @uv run --directory ./examples/one_tank/ run_offline.py
   @uv run --directory ./examples/one_tank/ run_incremental.py
 
-examples-robot_localization_failure:
-  @echo "🚀 Running example: Robot Localization Failure"
-  @uv run --directory ./examples/robot_localization_failure/ run.py
+examples-rosbag_loading $bag:
+  @uv run --package rosbag-loading --no-default-groups python examples/rosbag_loading/run.py {{ if os_family() == "windows" { "$env:bag" } else { "\"$bag\"" } }}
 
 examples-energy_system:
   echo "🚀 Running example: Energy System"
