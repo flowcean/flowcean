@@ -38,6 +38,9 @@ docs-serve:
 
 examples: examples-alp examples-boiler examples-callbacks examples-coffee_machine examples-dainarx examples-famos examples-linear_data examples-one_tank examples-robot_localization_failure examples-energy_system examples-xor examples-trace_prediction examples-hs-simple examples-hybrid_systems examples-simulated_hybrid_system examples-system_behavior_learning
 
+data-alp:
+  @uv run --no-project -- python examples/automatic_lashing_platform/download_data.py
+
 examples-alp:
   @echo "🚀 Running example: Automatic Lashing Platform"
   @uv run --directory ./examples/automatic_lashing_platform/ run.py

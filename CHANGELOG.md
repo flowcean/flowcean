@@ -18,6 +18,7 @@ This changelog records notable user-facing changes to Flowcean. Its format is ba
 
 ### Changed
 
+- Download the Automatic Lashing Platform datasets from Zenodo with `just data-alp` instead of DVC.
 - **Breaking:** Native `plot_trajectory` and `plot_state_space` no longer accept `show`; they return axes and leave display, saving, and closing to the caller. Use `matplotlib.pyplot.show()` explicitly. Interactive `PlotCallback` remains available; `show=False` now also disables explicit redraws, GUI event processing, and pauses. Discovery overlays distinguish provisional grouping and active windows by hatching and outlines, and selector diagrams label predicate branches.
 - Native automaton diagrams accept `location_colors` keyed by `Location`, matching the same override in native plots.
 - **Breaking:** Removed HyDRA's `compare_state_traces`, `StateTraceComparison`, and `hydra.simulation` module. Select and align observations in experiment code, then use existing NumPy, scikit-learn, or Flowcean metrics.
